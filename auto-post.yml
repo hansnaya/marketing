@@ -1,0 +1,59 @@
+name: AI Blog Auto Post
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: 'Publish to blog (unchecked = preview only)'
+        type: boolean
+        default: false
+  schedule:
+    - cron: '17 0 * * *' # 09:17 KST
+permissions:
+  contents: read
+concurrency:
+  group: ai-blog-auto-post
+  cancel-in-progress: false
+jobs:
+  generate:
+    if: github.ref_name == github.event.repository.default_branch && (github.event_name == 'workflow_dispatch' || vars.AUTO_PUBLISH == 'true')
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install 'openai>=2,<3' 'PyYAML>=6,<7'
+      - name: Research, write and review
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_MODEL: ${{ vars.OPENAI_MODEL || 'gpt-5.4-mini' }}
+        run: python scripts/generate_post.py
+      - name: Save preview
+        uses: actions/upload-artifact@v4
+        with:
+          name: ai-post-preview
+          path: ai-preview/
+          if-no-files-found: ignore
+          retention-days: 7
+      - name: Publish approved article
+        if: github.event_name == 'schedule' || inputs.publish == true
+        env:
+          GH_TOKEN: ${{ secrets.BLOG_PUBLISH_TOKEN }}
+          TARGET_BRANCH: ${{ github.event.repository.default_branch }}
+        shell: bash
+        run: |
+          shopt -s nullglob
+          files=(ai-preview/*.md)
+          if [ ${#files[@]} -eq 0 ]; then
+            echo 'No approved article to publish.'
+            exit 0
+          fi
+          file="${files[0]}"
+          test -n "$GH_TOKEN" || { echo 'BLOG_PUBLISH_TOKEN missing'; exit 1; }
+          gh api --method PUT "repos/${GITHUB_REPOSITORY}/contents/_posts/$(basename "$file")" \
+            -f message="Publish AI-assisted article: $(basename "$file")" \
+            -f content="$(base64 -w 0 "$file")" -f branch="$TARGET_BRANCH" --silent
+          echo "Published source: $(basename "$file")"
