@@ -14,7 +14,7 @@ on:
         default: false
 
   schedule:
-    - cron: 
+    - cron: '*/5 * * * *'
 
 permissions:
   contents: read
