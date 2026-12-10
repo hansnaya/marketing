@@ -1,70 +1,145 @@
+
 name: AI Blog Auto Post
+
 on:
   workflow_dispatch:
     inputs:
       publish:
-        description: 'Publish to blog (unchecked = preview only)'
+        description: 'Publish to blog'
         type: boolean
         default: false
+      auth_only:
+        description: 'Test GitHub token only (no AI cost)'
+        type: boolean
+        default: false
+
   schedule:
-    - cron: '17 0 * * *' # 09:17 KST
+    - cron: '17 0 * * *'
+
 permissions:
   contents: read
+
 concurrency:
   group: ai-blog-auto-post
   cancel-in-progress: false
+
 jobs:
   generate:
     if: github.ref_name == github.event.repository.default_branch && (github.event_name == 'workflow_dispatch' || vars.AUTO_PUBLISH == 'true')
+
     runs-on: ubuntu-latest
     timeout-minutes: 35
+
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v5
+
+      - name: Test GitHub publish permission
+        if: github.event_name == 'schedule' || inputs.publish == true || inputs.auth_only == true
+        env:
+          GH_TOKEN: ${{ secrets.BLOG_PUBLISH_TOKEN }}
+          TARGET_BRANCH: ${{ github.event.repository.default_branch }}
+          GIT_TERMINAL_PROMPT: '0'
+        shell: bash
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::BLOG_PUBLISH_TOKEN missing"
+            exit 1
+          fi
+
+          echo "Checking GitHub token..."
+
+          gh api user --jq .login
+          gh auth setup-git
+
+          git push --dry-run origin "HEAD:refs/heads/$TARGET_BRANCH"
+
+          echo "GitHub authentication preflight passed."
+
+      - name: Setup Python
+        if: inputs.auth_only != true
+        uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install 'openai>=2,<3' 'PyYAML>=6,<7' 'Pillow>=11,<13'
-      - name: Research, write and review
+
+      - name: Install dependencies
+        if: inputs.auth_only != true
+        run: pip install 'openai>=2,<3' 'PyYAML>=6,<7' 'Pillow>=11,<13'
+
+      - name: AI research and article generation
+        if: inputs.auth_only != true
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           OPENAI_MODEL: ${{ vars.OPENAI_MODEL || 'gpt-5.4-mini' }}
           OPENAI_IMAGE_MODEL: ${{ vars.OPENAI_IMAGE_MODEL || 'gpt-image-2.6-flare' }}
         run: python scripts/generate_post.py
+
       - name: Save preview
+        if: inputs.auth_only != true
         uses: actions/upload-artifact@v4
         with:
           name: ai-post-preview
           path: ai-preview/
           if-no-files-found: ignore
           retention-days: 7
-      - name: Publish approved article
-        if: github.event_name == 'schedule' || inputs.publish == true
+
+      - name: Publish article automatically
+        if: inputs.auth_only != true && (github.event_name == 'schedule' || inputs.publish == true)
         env:
           GH_TOKEN: ${{ secrets.BLOG_PUBLISH_TOKEN }}
           TARGET_BRANCH: ${{ github.event.repository.default_branch }}
+          GIT_TERMINAL_PROMPT: '0'
         shell: bash
         run: |
           shopt -s nullglob
+
           files=(ai-preview/*.md)
+
           if [ ${#files[@]} -eq 0 ]; then
-            echo 'No approved article to publish.'
+            echo "No new article to publish."
             exit 0
           fi
+
           file="${files[0]}"
-          test -n "$GH_TOKEN" || { echo 'BLOG_PUBLISH_TOKEN missing'; exit 1; }
           image="ai-preview/assets/img/posts/$(basename "$file" .md).webp"
-          test -s "$image" || { echo 'Cover image missing; publication stopped.'; exit 1; }
+
+          test -n "$GH_TOKEN" || {
+            echo "::error::BLOG_PUBLISH_TOKEN missing"
+            exit 1
+          }
+
+          test -s "$image" || {
+            echo "::error::Cover image missing"
+            exit 1
+          }
+
           mkdir -p _posts assets/img/posts
-          test ! -e "_posts/$(basename "$file")" || { echo 'Post already exists'; exit 1; }
-          test ! -e "assets/img/posts/$(basename "$image")" || { echo 'Cover already exists'; exit 1; }
+
+          test ! -e "_posts/$(basename "$file")" || {
+            echo "Post already exists"
+            exit 1
+          }
+
+          test ! -e "assets/img/posts/$(basename "$image")" || {
+            echo "Cover already exists"
+            exit 1
+          }
+
           cp "$file" _posts/
           cp "$image" assets/img/posts/
-          git config user.name 'AI Blog Publisher'
-          git config user.email 'ai-blog-publisher@users.noreply.github.com'
+
+          git config user.name "AI Blog Publisher"
+          git config user.email "ai-blog-publisher@users.noreply.github.com"
+
           gh auth setup-git
-          git add -- "_posts/$(basename "$file")" "assets/img/posts/$(basename "$image")"
-          git commit -m "Publish AI-assisted article: $(basename "$file")"
+
+          git add -- "_posts/$(basename "$file")"
+          git add -- "assets/img/posts/$(basename "$image")"
+
+          git commit -m "Publish AI article: $(basename "$file")"
+
           git push origin "HEAD:refs/heads/$TARGET_BRANCH"
-          echo "Published source and image: $(basename "$file")"
+
+          echo "Article successfully published."
