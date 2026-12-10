@@ -202,9 +202,58 @@ def main():
         raise RuntimeError('Disallowed Markdown/HTML/Liquid content.')
     if not article['title'].strip() or not article['description'].strip():
         raise RuntimeError('Missing SEO metadata.')
-    ids = {int(x) for x in re.findall(r'\[(\d+)\]', body)}
-    if len(ids) < 2 or not ids.issubset({s['number'] for s in sources}):
-        raise RuntimeError('Source reference validation failed.')
+    valid_ids = {s['number'] for s in sources}
+
+    for attempt in range(3):
+        ids = {int(x) for x in re.findall(r'\[(\d+)\]', body)}
+
+        print(f"Source validation attempt: {attempt + 1}/3")
+        print(f"Available sources: {sorted(valid_ids)}")
+        print(f"Used sources: {sorted(ids)}")
+
+        if len(ids) >= 2 and ids.issubset(valid_ids):
+            print("Source reference validation passed.")
+            break
+
+        if attempt == 2:
+            raise RuntimeError(
+                "Source validation failed after 3 attempts."
+            )
+
+        corrected = structured(
+            'citation_repair',
+            {'body': {'type': 'string'}},
+            (
+                '기존 원고의 출처 오류를 수정한다. '
+                '제공된 조사 자료만 사용한다. '
+                '서로 다른 실제 출처를 최소 2개 인용한다. '
+                '출처 번호는 [1] 형식으로 표시한다. '
+                '근거 없는 주장은 삭제하거나 수정한다. '
+                '기존 Markdown 구조를 유지한다. '
+                'HTML, Liquid, 외부 URL은 사용하지 않는다.'
+            ),
+            {
+                'body': body,
+                'research': notes,
+                'sources': sources,
+                'allowed_ids': sorted(valid_ids)
+            }
+        )
+
+        body = corrected['body'].strip()
+
+        if not (1000 <= len(body) <= 12000
+                and re.search(r'^## ', body, re.M)):
+            raise RuntimeError("Invalid repaired article.")
+
+        if (re.search(
+                r'\{[{%]|[%}]\}|<\s*/?\s*[a-zA-Z][^>]*>|https?://',
+                body)
+                or re.search(r'^# ', body, re.M)
+                or body.startswith('---')):
+            raise RuntimeError("Invalid repaired content.")
+
+        article['body'] = body
     review = structured('editorial_review', {
         'approved': {'type': 'boolean'}, 'reason': {'type': 'string'},
     }, '''독립 편집 검수자. 제공된 조사 자료에 비추어 원고의 구체적인 사실 주장, 수치, 날짜, 출처 번호가 근거와 일치하는지 검토한다.
