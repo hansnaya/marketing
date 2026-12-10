@@ -161,7 +161,7 @@ def generate_cover(topic, article):
     target.parent.mkdir(parents=True, exist_ok=True)
     with Image.open(io.BytesIO(base64.b64decode(encoded))) as image:
         cover = ImageOps.fit(image.convert('RGB'), (1200, 675), method=Image.Resampling.LANCZOS)
-        cover.save(target, 'WEBP', quality=82, method=6)
+        cover.save(target, 'WEBP', quality=95, method=6)
     print(f'Cover preview: {relative.as_posix()}')
     return {'path': '/' + relative.as_posix(), 'alt': article['image_alt'].strip() or article['title'].strip()}
 
