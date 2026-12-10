@@ -1,0 +1,62 @@
+content:
+  - name: about
+    type: file
+    path: _tabs/about.md
+    fields:
+      - name: layout
+        type: string
+      - name: icon
+        type: string
+      - name: order
+        type: number
+      - name: body
+        type: rich-text
+  - name: categories
+    type: file
+    path: _tabs/categories.md
+    fields:
+      - name: layout
+        type: string
+      - name: icon
+        type: string
+      - name: order
+        type: number
+      - name: body
+        type: rich-text
+  - name: tags
+    type: file
+    path: _tabs/tags.md
+    fields:
+      - name: layout
+        type: string
+      - name: icon
+        type: string
+      - name: order
+        type: number
+      - name: body
+        type: rich-text
+  - name: contact
+    type: file
+    path: _data/contact.yml
+    list: true
+    fields:
+      - name: type
+        type: string
+      - name: icon
+        type: string
+      - name: noblank
+        type: boolean
+  - name: share
+    type: file
+    path: _data/share.yml
+    fields:
+      - name: platforms
+        type: object
+        list: true
+        fields:
+          - name: type
+            type: string
+          - name: icon
+            type: string
+          - name: link
+            type: string
