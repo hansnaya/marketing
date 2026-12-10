@@ -1,62 +1,57 @@
+
+media:
+  input: assets/img/posts
+  output: /assets/img/posts
+
+settings:
+  content:
+    merge: true
+
 content:
-  - name: about
-    type: file
-    path: _tabs/about.md
+  - name: posts
+    label: 게시글 관리
+    type: collection
+    path: _posts
+    filename: "{year}-{month}-{day}-{fields.slug}.md"
+    view:
+      primary: title
+      fields: [title, date, categories]
     fields:
-      - name: layout
+      - name: title
+        label: 게시글 제목
         type: string
-      - name: icon
+        required: true
+
+      - name: slug
+        label: 영문 URL 주소
         type: string
-      - name: order
-        type: number
-      - name: body
-        type: rich-text
-  - name: categories
-    type: file
-    path: _tabs/categories.md
-    fields:
-      - name: layout
+        required: true
+        pattern: '^[a-z0-9-]+$'
+
+      - name: description
+        label: SEO 메타설명
+        type: text
+
+      - name: date
+        label: 발행일
+        type: date
+
+      - name: categories
+        label: 카테고리
         type: string
-      - name: icon
-        type: string
-      - name: order
-        type: number
-      - name: body
-        type: rich-text
-  - name: tags
-    type: file
-    path: _tabs/tags.md
-    fields:
-      - name: layout
-        type: string
-      - name: icon
-        type: string
-      - name: order
-        type: number
-      - name: body
-        type: rich-text
-  - name: contact
-    type: file
-    path: _data/contact.yml
-    list: true
-    fields:
-      - name: type
-        type: string
-      - name: icon
-        type: string
-      - name: noblank
-        type: boolean
-  - name: share
-    type: file
-    path: _data/share.yml
-    fields:
-      - name: platforms
-        type: object
         list: true
-        fields:
-          - name: type
-            type: string
-          - name: icon
-            type: string
-          - name: link
-            type: string
+
+      - name: tags
+        label: 검색 키워드 및 태그
+        type: string
+        list: true
+
+      - name: pin
+        label: 상단 고정
+        type: boolean
+        default: false
+
+      - name: body
+        label: 게시글 본문
+        type: rich-text
+        required: true
