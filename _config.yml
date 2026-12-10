@@ -235,3 +235,9 @@ jekyll-archives:
   permalinks:
     tag: /tags/:name/
     category: /categories/:name/
+url: "https://hansnaya.github.io"
+baseurl: "/marketing"
+
+plugins:
+  - jekyll-sitemap
+  - jekyll-feed
