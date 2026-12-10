@@ -18,8 +18,10 @@ title: 마케팅 정보 블로그 # the main title
 
 tagline: SEO · SNS · 디지털 마케팅 가이드 # it will display as the subtitle
 
-description: >- #  디지털 마케팅, 구글 SEO, SNS 마케팅,
-  콘텐츠 마케팅 및 유용한 마케팅 정보를 제공합니다.
+description: >-
+  디지털 마케팅, 구글 SEO, SNS 마케팅, 텔레그램,
+  인스타그램, 유튜브 마케팅 및 콘텐츠 상위노출 전략을
+  제공하는 마케팅 전문 정보 블로그입니다.
 
 # Fill in the protocol & hostname for your site.
 # E.g. 'https://username.github.io', note that it does not end with a '/'.
@@ -99,7 +101,7 @@ theme_mode: # [light | dark]
 cdn:
 
 # the avatar on sidebar, support local or CORS resources
-avatar:
+avatar: https://github.com/hansnaya.png
 
 # The URL of the site-wide social preview image used in SEO `og:image` meta tag.
 # It can be overridden by a customized `page.image` in front matter.
