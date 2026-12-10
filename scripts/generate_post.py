@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 POSTS = ROOT / '_posts'
 PREVIEW = ROOT / 'ai-preview'
 MODEL = os.getenv('OPENAI_MODEL', 'gpt-5.4-mini')
-IMAGE_MODEL = os.getenv('OPENAI_IMAGE_MODEL', 'gpt-image-1-mini')
+IMAGE_MODEL = os.getenv('OPENAI_IMAGE_MODEL', 'gpt-image-2.6-flare')
 TODAY = datetime.now(ZoneInfo('Asia/Seoul'))
 client = OpenAI(timeout=180.0, max_retries=1)
 
