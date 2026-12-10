@@ -123,14 +123,36 @@ def add_internal_links(body, topic, article):
 
 
 def generate_cover(topic, article):
-    prompt = ('Create a clean editorial cover illustration for a Korean digital marketing blog. '
-              'Landscape composition, key elements centered within the middle 75% of the image '
-              'for a 16:9 crop. No lettering, logos, screenshots, or fabricated charts. '
-              'Use a visually specific concept relevant to this article. '
-              f"Topic: {topic['keyword']}. Title: {article['title']}. "
-              f"Visual concept: {article['image_alt']}.")
-    result = client.images.generate(model=IMAGE_MODEL, prompt=prompt, size='1536x1024',
-                                    quality='medium', n=1, output_format='webp')
+    prompt = f"""
+    Create a premium Korean digital marketing blog thumbnail.
+
+    Topic: {topic['keyword']}
+    Article title: {article['title']}
+    Visual concept: {article['image_alt']}
+
+    Design requirements:
+    - Professional editorial and advertising design.
+    - High-end photorealistic or cinematic visuals.
+    - Include a large, bold Korean headline derived from the article title.
+    - Shorten the headline to 5-8 Korean words.
+    - Accurate Korean spelling and readable typography.
+    - Strong contrast and modern composition.
+    - Use relevant platform icons and visual elements.
+    - Avoid cheap cartoon illustrations and generic 3D icons.
+    - Adapt colors and visual style to each article topic.
+    - Keep text and important elements within the central 75%.
+    - Designed for a 16:9 landscape crop.
+    - No watermark or unnecessary text.
+    """
+
+    result = client.images.generate(
+        model=IMAGE_MODEL,
+        prompt=prompt,
+        size='1536x1024',
+        quality='high',
+        n=1,
+        output_format='webp'
+    )
     encoded = result.data[0].b64_json if result.data else None
     if not encoded:
         raise RuntimeError('Cover image generation returned no image.')
