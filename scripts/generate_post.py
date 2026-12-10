@@ -27,7 +27,7 @@ def checked_text(response):
     return response.output_text
 
 
-def structured(name, fields, instructions, data, limit=10000):
+def structured(name, fields, instructions, data, limit=16000):
     response = client.responses.create(
         model=MODEL, instructions=instructions, input=json.dumps(data, ensure_ascii=False),
         text={'format': {'type': 'json_schema', 'name': name, 'strict': True,
