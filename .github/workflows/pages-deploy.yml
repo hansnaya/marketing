@@ -35,6 +35,9 @@ jobs:
           # If using the 'assets' git submodule from Chirpy Starter, uncomment above
           # (See: https://github.com/cotes2020/chirpy-starter/tree/main/assets)
 
+      - name: Test internal link engine (no API calls)
+        run: python3 -m unittest discover -s scripts -p 'test_internal_links.py'
+
       - name: Setup Pages
         id: pages
         uses: actions/configure-pages@v6
