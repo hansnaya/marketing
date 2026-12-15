@@ -9,9 +9,6 @@ categories:
   - AI 추천
 tags:
   - AI 자동화
-  - 워크플로 자동화
-  - Power Automate
-  - ai 비교
   - ai 추천
 date: 2026-12-14
 image:
