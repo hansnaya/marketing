@@ -88,6 +88,10 @@ jobs:
         if: inputs.auth_only != true
         run: pip install 'openai>=2,<3' 'PyYAML>=6,<7' 'Pillow>=11,<13'
 
+      - name: Test internal link engine (no API calls)
+        if: inputs.auth_only != true
+        run: python -m unittest discover -s scripts -p 'test_internal_links.py'
+
       - name: AI research and article generation
         if: inputs.auth_only != true
         env:
@@ -105,61 +109,94 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
+      - name: Stage and validate preview files
+        id: stage
+        if: inputs.auth_only != true
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          files=(ai-preview/*.md)
+          if [ ${#files[@]} -eq 0 ]; then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "No new article to validate."
+            exit 0
+          fi
+          test "${#files[@]}" -eq 1
+          file="${files[0]}"
+          name="$(basename "$file")"
+          image="ai-preview/assets/img/posts/${name%.md}.webp"
+          test -s "$image"
+          test -s ai-preview/internal-links.json
+          test ! -e "_posts/$name"
+          test ! -e "assets/img/posts/$(basename "$image")"
+          mkdir -p _posts assets/img/posts
+          cp "$file" "_posts/$name"
+          cp "$image" assets/img/posts/
+          git add -- "_posts/$name" "assets/img/posts/$(basename "$image")"
+
+          if [ -d ai-preview/reverse ]; then
+            while IFS= read -r -d '' source; do
+              relative="${source#ai-preview/reverse/}"
+              case "$relative" in
+                *.md|*.markdown) ;;
+                *) echo "::error::Unexpected reverse file"; exit 1 ;;
+              esac
+              target="_posts/$relative"
+              test "$target" != "_posts/$name"
+              test -f "$target" && test ! -L "$target"
+              git ls-files --error-unmatch -- "$target" >/dev/null
+              cp "$source" "$target"
+              git add -- "$target"
+            done < <(find ai-preview/reverse -type f -print0)
+          fi
+          git diff --cached --check
+          git diff --cached --stat
+          {
+            echo "### SEO Internal Link System V2.0"
+            echo '~~~json'
+            cat ai-preview/internal-links.json
+            echo '~~~'
+          } >> "$GITHUB_STEP_SUMMARY"
+          mv ai-preview "$RUNNER_TEMP/ai-post-preview"
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+
+      - name: Setup Ruby for pre-publication build
+        if: steps.stage.outputs.ready == 'true'
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.4'
+          bundler-cache: true
+
+      - name: Build and check internal links before publication
+        if: steps.stage.outputs.ready == 'true'
+        env:
+          JEKYLL_ENV: production
+        shell: bash
+        run: |
+          set -euo pipefail
+          bundle exec jekyll b -d "$RUNNER_TEMP/prepublish-site/marketing"
+          bundle exec htmlproofer "$RUNNER_TEMP/prepublish-site" --disable-external --ignore-urls "/^http:\/\/127.0.0.1/,/^http:\/\/0.0.0.0/,/^http:\/\/localhost/"
+          echo "Jekyll build and internal HTML link validation passed." >> "$GITHUB_STEP_SUMMARY"
+
       - name: Publish article automatically
-        if: inputs.auth_only != true && (github.event_name == 'schedule' || inputs.publish == true)
+        if: steps.stage.outputs.ready == 'true' && (github.event_name == 'schedule' || inputs.publish == true)
         env:
           GH_TOKEN: ${{ secrets.BLOG_PUBLISH_TOKEN }}
           TARGET_BRANCH: ${{ github.event.repository.default_branch }}
+          POST_NAME: ${{ steps.stage.outputs.name }}
           GIT_TERMINAL_PROMPT: '0'
         shell: bash
         run: |
-          shopt -s nullglob
-
-          files=(ai-preview/*.md)
-
-          if [ ${#files[@]} -eq 0 ]; then
-            echo "No new article to publish."
-            exit 0
-          fi
-
-          file="${files[0]}"
-          image="ai-preview/assets/img/posts/$(basename "$file" .md).webp"
-
+          set -euo pipefail
           test -n "$GH_TOKEN" || {
             echo "::error::BLOG_PUBLISH_TOKEN missing"
             exit 1
           }
-
-          test -s "$image" || {
-            echo "::error::Cover image missing"
-            exit 1
-          }
-
-          mkdir -p _posts assets/img/posts
-
-          test ! -e "_posts/$(basename "$file")" || {
-            echo "Post already exists"
-            exit 1
-          }
-
-          test ! -e "assets/img/posts/$(basename "$image")" || {
-            echo "Cover already exists"
-            exit 1
-          }
-
-          cp "$file" _posts/
-          cp "$image" assets/img/posts/
-
           git config user.name "AI Blog Publisher"
           git config user.email "ai-blog-publisher@users.noreply.github.com"
-
           gh auth setup-git
-
-          git add -- "_posts/$(basename "$file")"
-          git add -- "assets/img/posts/$(basename "$image")"
-
-          git commit -m "Publish AI article: $(basename "$file")"
-
+          git commit -m "Publish AI article and internal links: $POST_NAME"
           git push origin "HEAD:refs/heads/$TARGET_BRANCH"
-
-          echo "Article successfully published."
+          echo "Article and validated internal links successfully published."

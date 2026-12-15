@@ -219,6 +219,10 @@ compress_html:
     envs: [development]
 
 exclude:
+  - scripts
+  - prompts
+  - ai-preview
+  - keywords.json
   - "*.gem"
   - "*.gemspec"
   - docs
