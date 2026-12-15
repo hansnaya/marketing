@@ -39,7 +39,7 @@ jobs:
           NOW=$(date +%s)
           if [ -z "$LAST" ]; then
             echo "publish=true" >> "$GITHUB_OUTPUT"
-          elif [ $((NOW - $(date -d "$LAST" +%s))) -ge 129660 ]; then
+          elif [ $((NOW - $(date -d "$LAST" +%s))) -ge 90000 ]; then
             echo "publish=true" >> "$GITHUB_OUTPUT"
           else
             echo "publish=false" >> "$GITHUB_OUTPUT"
