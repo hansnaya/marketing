@@ -211,9 +211,18 @@ def validate_body(body, valid_ids):
         issues.append(f'본문 분량 {count}자: {MIN_BODY_CHARS}~{MAX_BODY_CHARS}자 필요')
     if not re.search(r'^## ', body, re.M):
         issues.append('H2 제목 누락')
-    if (re.search(r'\{[{%]|[%}]\}|<\s*/?\s*[a-zA-Z][^>]*>|https?://', body)
-            or re.search(r'^# ', body, re.M) or body.startswith('---')):
-        issues.append('금지된 Markdown/HTML/Liquid/URL 구문')
+    forbidden_patterns = {
+        'Liquid': r'\{\{|\{%|%\}|\}\}',
+        'HTML': r'<\s*/?\s*[a-zA-Z][^>]*>',
+        '외부 URL': r'https?://',
+        'H1 제목': r'^# ',
+        'YAML': r'\A---'
+    }
+
+    for name, pattern in forbidden_patterns.items():
+        match = re.search(pattern, body, re.M)
+        if match:
+            issues.append(f'{name} 금지 구문 발견: {match.group()[:150]}')
     if re.search(r'^#{1,6}\s+(?:참고\s*자료|출처(?:\s*목록)?|함께 읽으면 좋은 글)\s*$', body, re.M):
         issues.append('프로그램이 추가하는 참고 자료 또는 관련 글 목록 포함')
     if len(ids) < 2 or not ids.issubset(valid_ids):
