@@ -8,10 +8,7 @@ description: >-
 categories:
   - 텔레그램
 tags:
-  - 텔레그램
-  - 계정관리
-  - 보안
-  - 디지털마케팅
+  - 텔레그램 계정 구매
 date: 2026-12-10
 image:
   path: /assets/img/posts/2026-12-10-telegram-account-purchase.webp
