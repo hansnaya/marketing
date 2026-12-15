@@ -13,6 +13,7 @@ from PIL import Image, ImageOps
 from openai import OpenAI
 
 ROOT = Path(__file__).resolve().parents[1]
+ARTICLE_PROMPT = (ROOT / 'prompts' / 'article.txt').read_text(encoding='utf-8')
 POSTS = ROOT / '_posts'
 PREVIEW = ROOT / 'ai-preview'
 MODEL = os.getenv('OPENAI_MODEL', 'gpt-5.4-mini')
@@ -233,11 +234,12 @@ def main():
     common = {'topic': topic, 'research': notes, 'sources': sources,
               'existing_titles': titles[-300:], 'date': str(TODAY.date())}
     article = structured('blog_article', {
-        'title': {'type': 'string'}, 'description': {'type': 'string'},
+        'title': {'type': 'string'},
+        'description': {'type': 'string'},
         'tags': {'type': 'array', 'items': {'type': 'string'}},
         'body': {'type': 'string'},
         'image_alt': {'type': 'string'},
-    }, '''# GitHub Blog SEO · GEO · AEO Content Automation V2.1
+    }, ARTICLE_PROMPT, common, limit=ARTICLE_OUTPUT_TOKENS)
 
 ## SYSTEM ROLE
 
