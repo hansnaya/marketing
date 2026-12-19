@@ -1,23 +1,25 @@
 ---
 layout: post
-title: 'ChatGPT 대체 AI 추천 10가지: 기능과 가격으로 비교한 실사용 기준'
-description: ChatGPT 대체 AI를 찾는다면 기능, 가격, 검색 정확도, 문서 작업 적합성을 함께 봐야 합니다. Claude, Gemini, Copilot, Perplexity 등 10개 서비스를 기준별로 비교합니다.
-date: 2026-12-19 19:56:18 +0900
+title: "ChatGPT 대체 AI 추천 10가지: 기능과 가격으로 비교한 실사용 기준"
 slug: best-chatgpt-alternatives
+description: >-
+  ChatGPT 대체 AI를 찾는다면 기능, 가격, 검색 정확도, 문서 작업 적합성을 함께 봐야 합니다. Claude, Gemini,
+  Copilot, Perplexity 등 10개 서비스를 기준별로 비교합니다.
 categories:
-- AI 비교
+  - AI 비교
 tags:
-- ChatGPT 대체 AI
-- AI 비교
-- Claude
-- Gemini
-- Copilot
-- Perplexity
+  - ChatGPT 대체 AI
+  - AI 비교
+  - AI 추천
+date: 2026-12-20
 image:
   path: /assets/img/posts/2026-12-19-best-chatgpt-alternatives.webp
   alt: 노트북 화면에 여러 AI 서비스 비교표가 열려 있고 옆에 가격과 기능을 적은 메모지가 놓여 있는 모습
+published: true
+pin: false
+toc: true
+comments: true
 ---
-
 ChatGPT 대체 AI를 고를 때는 단순히 유명한 서비스보다 **내 작업에 맞는 기능과 실제 가격 구조**를 먼저 확인하는 것이 중요합니다. 글쓰기와 요약이 필요한지, 검색과 출처 확인이 중요한지, 아니면 문서·메일·스프레드시트 업무와의 연동이 필요한지에 따라 최적의 선택이 달라집니다.
 
 또한 AI 서비스는 국가, 청구 주기, 프로모션, 좌석 유형에 따라 가격이 달라질 수 있습니다. 따라서 아래 비교는 제공된 공식 자료를 바탕으로 정리하되, 최종 결제 전에는 각 서비스의 공식 페이지를 다시 확인하는 것이 안전합니다. [1][2][4]
