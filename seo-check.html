@@ -1,0 +1,88 @@
+---
+layout: null
+sitemap: false
+permalink: /seo-check/
+---
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>글별 SEO 점검</title>
+<style>
+body{background:#f2f5fa;color:#172b45;font:16px/1.65 system-ui;margin:5vh auto;padding:0 5%;max-width:1080px}
+small,b,a{color:#175ab4}h1{margin:4px 0}section,details{background:white;padding:18px;border-radius:14px;margin:12px 0}
+input,button,select{padding:10px;border:1px solid #ccd6e6;border-radius:8px;background:white;font:inherit;max-width:100%;box-sizing:border-box;margin:4px}
+button{background:#164fb1;color:white;cursor:pointer}summary{cursor:pointer;font-weight:600}strong{color:#ac4612}p{overflow-wrap:anywhere}#stats{font-size:20px;font-weight:bold}
+</style>
+<small>MARKETING / SEO</small><h1>글별 SEO 점검</h1>
+<section id="stats">글 목록 확인 중</section>
+<input id="query" placeholder="제목 또는 수정 항목 검색"><select id="filter"><option>전체 글</option><option>수정 필요</option></select>
+<button id="save" disabled>CSV 저장</button>
+<p>점수가 낮은 순서입니다. 제목을 누르면 수정 방법이 열립니다. 점수는 자체 기준이며 Google 색인 상태는 별도 확인이 필요합니다.</p>
+<div id="list"></div><pre hidden id="report"></pre>
+<script>
+const posts=[{% for post in site.posts %}{{ post.url | relative_url | jsonify }},{% endfor %}];
+const home={{ site.url | jsonify }};
+const $=id=>document.getElementById(id), rows=[];
+function add(parent,tag,value){
+ const e=document.createElement(tag);e.textContent=value;parent.append(e);return e
+}
+function key(url){return new URL(url,home).pathname.replace(/index\.html$/,'').replace(/\/$/,'')}
+const paths=new Set(posts.map(key));
+async function inspect(path){
+ const r=await fetch(path,{cache:'no-store'});
+ if(!r.ok)throw Error('HTTP '+r.status);
+ const d=new DOMParser().parseFromString(await r.text(),'text/html');
+ const all=s=>Array.from(d.querySelectorAll(s)), get=s=>d.querySelector(s)?.content?.trim()||'';
+ const title=d.title.trim(),desc=get('meta[name="description"]'),h=d.querySelector('h1')?.textContent.trim();
+ const body=d.querySelector('article .content,article,main')||d.body;
+ const links=Array.from(body.querySelectorAll('a[href]')).map(a=>{
+ try{return new URL(a.getAttribute('href'),home+path)}catch{return null}
+ }).filter(u=>u&&u.origin===new URL(home).origin);
+ const issues=[],row={path,title:title||path,desc,issues,score:100};
+ function check(ok,n,msg){if(!ok){issues.push(msg+' (−'+n+')');row.score-=n}}
+ check(title&&all('title').length===1,10,'고유한 title 한 개 지정');
+ check(desc&&all('meta[name="description"]').length===1,10,'글 요약을 description 한 개로 설정');
+ check(h&&all('h1').length===1,10,'본문 대표 제목 H1 한 개 지정');
+ const canon=all('link[rel="canonical"]');
+ check(canon.length===1&&canon[0].getAttribute('href')===home+path,15,'대표 URL 확인 → '+home+path);
+ check(!all('meta[name="robots"],meta[name="googlebot"]').some(m=>/noindex|\bnone\b/i.test(m.content)),15,'공개할 글이면 noindex 해제');
+ check(all('script[type="application/ld+json"]').some(s=>{
+ try{const j=JSON.parse(s.textContent);return [j].flat().some(o=>o?.['@type']||o?.['@graph']?.length)}catch{return false}
+ }),10,'JSON-LD 형식과 유형 확인');
+ check(get('meta[property="og:title"]')&&get('meta[property="og:description"]'),5,'공유 제목과 설명 추가');
+ const missing=body.querySelectorAll('img:not([alt])').length;
+ check(!missing,5,'이미지 '+missing+'개에 alt 속성 추가');
+ check(links.some(u=>paths.has(key(u))&&key(u)!==key(path)),10,'관련 글 링크 추가');
+ const broken=links.find(u=>u.pathname.startsWith('/marketing/posts/')&&!paths.has(key(u)));
+ check(!broken,5,'글 목록에 없는 링크 확인 '+(broken?.pathname||''));
+ return row
+}
+function draw(){
+ $('list').replaceChildren();
+ for(const r of rows){
+ if(($('filter').selectedIndex&&r.score===100)||![r.title,r.path,...r.issues].join(' ').toLowerCase().includes($('query').value.toLowerCase()))continue;
+ const box=add($('list'),'details',''),s=add(box,'summary','');
+ add(s,r.score<80?'strong':'b',r.score+'점　');add(s,'span',r.title);
+ add(box,'p',r.desc||'설명 없음');for(const i of r.issues)add(box,'div',i);
+ add(box,'a','글 열기').href=r.path
+ }}
+$('query').oninput=$('filter').onchange=draw;
+$('save').onclick=()=>{
+ const csv=[['점수','제목','URL','수정 항목'],...rows.map(r=>[r.score,r.title,home+r.path,r.issues.join(' / ')])].map(line=>line.map(x=>'"'+String(x).replace(/^([=+@-])/,"'$1").replaceAll('"','""')+'"').join(',')).join('\r\n');
+ const a=document.createElement('a');a.download='seo.csv';a.href=URL.createObjectURL(new Blob(['\ufeff'+csv]));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+};
+async function run(){
+ const queue=posts.slice();
+ await Promise.all(Array.from({length:4},async()=>{
+ while(queue.length){const path=queue.shift();
+ try{rows.push(await inspect(path))}catch(e){rows.push({path,title:path,score:0,issues:['읽기 실패 '+e.message]})}
+ $('stats').textContent=rows.length+' / '+posts.length+' 점검 중'}
+ }));
+ for(const r of rows)if(r.desc!==undefined){
+ if(rows.some(o=>o!==r&&(o.title===r.title||r.desc&&o.desc===r.desc))){r.score-=5;r.issues.push('다른 글과 제목 또는 설명 중복 (−5)')}
+ }
+ rows.sort((a,b)=>a.score-b.score);
+ $('stats').textContent='총 '+rows.length+'개　평균 '+(rows.length?Math.round(rows.reduce((s,r)=>s+r.score,0)/rows.length):'-')+'점　수정 필요 '+rows.filter(r=>r.score<100).length+'개';
+ draw();$('save').disabled=false;
+ $('report').textContent=JSON.stringify({summary:$('stats').textContent,rows})
+}
+run()
+</script></html>
