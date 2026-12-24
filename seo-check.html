@@ -3,86 +3,219 @@ layout: null
 sitemap: false
 permalink: /seo-check/
 ---
-<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow"><title>글별 SEO 점검</title>
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>SEO 관리센터 · Hansnaya</title>
 <style>
-body{background:#f2f5fa;color:#172b45;font:16px/1.65 system-ui;margin:5vh auto;padding:0 5%;max-width:1080px}
-small,b,a{color:#175ab4}h1{margin:4px 0}section,details{background:white;padding:18px;border-radius:14px;margin:12px 0}
-input,button,select{padding:10px;border:1px solid #ccd6e6;border-radius:8px;background:white;font:inherit;max-width:100%;box-sizing:border-box;margin:4px}
-button{background:#164fb1;color:white;cursor:pointer}summary{cursor:pointer;font-weight:600}strong{color:#ac4612}p{overflow-wrap:anywhere}#stats{font-size:20px;font-weight:bold}
+*{box-sizing:border-box}body{margin:0;color:#192942;background:#f3f6fa;font:15px/1.6 system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+main,header>div{max-width:1140px;margin:auto;padding:24px}
+header{background:#112747;color:white;border-top:4px solid #34d2bf}
+header>div,.flex,.tools,summary{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header>div,.flex{justify-content:space-between}
+header small{color:#83ead8;letter-spacing:2px;font-weight:750}
+h1,h2,p{margin:0}h1{font-size:28px}h2{font-size:19px}a{color:#1257ac;text-decoration:none}a:hover{text-decoration:underline}
+header a{color:white}button,input,select,.action{border:1px solid #c7d4e5;border-radius:9px;background:white;color:#1d3959;padding:10px 14px;font:inherit;max-width:100%;min-width:0}
+button,summary{cursor:pointer}button:hover,.action:hover,summary:hover{background:#edf5ff}button:disabled{opacity:.55}
+.primary,.primary:hover{background:#175fcc;color:white;border-color:#175fcc}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:18px 0}
+.card,details{background:white;border:1px solid #dde5ef;border-radius:13px}
+.card{padding:18px}.grid strong{display:block;font-size:30px;font-variant-numeric:tabular-nums}
+small,.muted,.path{color:#556985;font-size:13px}.ok{color:#08705d}.warn{color:#a04413}.bad{color:#b22336}
+#maps{margin-bottom:22px}#maps p{margin-top:6px}#stats{font-weight:650}
+.tools{margin:16px 0;gap:8px}#query{flex:1 1 225px}
+details{margin-bottom:9px;overflow:hidden}summary{padding:16px;list-style:none;flex-wrap:nowrap}
+summary::-webkit-details-marker{display:none}summary:after{content:'＋';color:#175fcc}details[open] summary:after{content:'−'}
+.score{font-weight:750;font-size:19px;min-width:59px;text-align:center;background:#eef4f8;padding:7px;border-radius:10px}
+.subject{flex:1;min-width:0}.subject b,.path{display:block}.path{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.panel{border-top:1px solid #e1eaf3;padding:20px;display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.panel>div{min-width:0}.panel p{margin:7px 0}.panel input,.panel textarea{display:block;width:100%;margin:4px 0 10px}
+textarea{border:1px solid #c7d4e5;resize:vertical;font:inherit;padding:10px;border-radius:9px}
+.preview{background:#f7f9fc;border-radius:10px;padding:14px;margin:10px 0}.blue{color:#1732ab;font-size:19px}
+footer{padding:20px 0;color:#52647b;font-size:13px}
+@media(max-width:760px){main,header>div{padding:16px}.grid{grid-template-columns:1fr 1fr;gap:8px}.card{padding:13px}.panel{grid-template-columns:1fr;padding:14px}.count{display:none}summary{padding:12px;gap:8px}.subject b{font-size:14px}.tools select{flex:1}.grid strong{font-size:25px}}
 </style>
-<small>MARKETING / SEO</small><h1>글별 SEO 점검</h1>
-<section id="stats">글 목록 확인 중</section>
-<input id="query" placeholder="제목 또는 수정 항목 검색"><select id="filter"><option>전체 글</option><option>수정 필요</option></select>
-<button id="save" disabled>CSV 저장</button>
-<p>점수가 낮은 순서입니다. 제목을 누르면 수정 방법이 열립니다. 점수는 자체 기준이며 Google 색인 상태는 별도 확인이 필요합니다.</p>
-<div id="list"></div><pre hidden id="report"></pre>
+</head>
+<body>
+<header><div><div><small>HANSNAYA / SEO</small><h1>SEO 관리센터</h1></div>
+<nav class="tools"><a href="https://hansnaya.github.io/">홈페이지 ↗</a><a href="/marketing/">블로그 ↗</a><a href="https://github.com/hansnaya/marketing/actions/workflows/seo-audit.yml">자동 점검 기록 ↗</a></nav></div></header>
+<main>
+<div class="flex"><p id="stats" role="status">점검 준비 중</p><div class="tools"><button onclick="location.reload()">다시 점검</button><button class="primary" id="save" disabled>CSV 저장</button></div></div>
+<div class="grid">
+<div class="card">평균 점수<strong id="avg">–</strong></div>
+<div class="card">검사 대상<strong id="total">–</strong></div>
+<div class="card">우선 조치<strong id="critical" class="bad">–</strong></div>
+<div class="card">개선 권장<strong id="minor" class="warn">–</strong></div>
+</div>
+<section class="card" id="maps"><div class="flex"><h2>사이트맵과 크롤링 설정</h2><a href="https://search.google.com/search-console/sitemaps?resource_id=https%3A%2F%2Fhansnaya.github.io%2Fmarketing%2F">서치콘솔 ↗</a></div><div id="checks"></div></section>
+<div class="flex"><h2>페이지별 진단</h2><small id="matched"></small></div>
+<div class="tools">
+<input id="query" type="search" placeholder="제목, 주소, 문제 검색" aria-label="페이지 검색">
+<select id="filter" aria-label="상태"><option>전체 상태</option><option>수정 필요</option><option>우선 조치</option><option>양호</option></select>
+<select id="kind" aria-label="대상"><option>전체 대상</option><option>홈페이지</option><option>블로그 홈</option><option>게시물</option></select>
+<select id="sort" aria-label="정렬"><option>낮은 점수순</option><option>높은 점수순</option><option>제목순</option></select></div>
+<div id="list"></div>
+<footer>점수는 100점에서 항목별로 한 번씩 차감하는 자체 진단입니다. 실제 Google 색인과 순위는 서치콘솔에서 확인하세요. 페이지를 펼치면 수정 방법과 검색 미리보기가 나타납니다. 전체 링크 검사와 속도 보고서는 자동 점검 기록에서 확인하세요.</footer>
+<pre hidden id="report"></pre>
+</main>
 <script>
-const posts=[{% for post in site.posts %}{{ post.url | relative_url | jsonify }},{% endfor %}];
 const home={{ site.url | jsonify }};
-const $=id=>document.getElementById(id), rows=[];
-function add(parent,tag,value){
- const e=document.createElement(tag);e.textContent=value;parent.append(e);return e
+const pages=[
+ {path:'/',kind:1,repo:'hansnaya.github.io',file:'index.html'},
+ {path:'/marketing/',kind:2,repo:'marketing',file:'_config.yml'},
+ {% for post in site.posts %}{path:{{ post.url | relative_url | jsonify }},kind:3,repo:'marketing',file:{{ post.path | jsonify }}},
+ {% endfor %}];
+{% raw %}
+const $=id=>document.getElementById(id), rows=[], notes=[];
+function add(parent,tag,value,cls=''){
+ const e=document.createElement(tag);e.textContent=value;e.className=cls;parent.append(e);return e
 }
-function key(url){return new URL(url,home).pathname.replace(/index\.html$/,'').replace(/\/$/,'')}
-const paths=new Set(posts.map(key));
-async function inspect(path){
- const r=await fetch(path,{cache:'no-store'});
- if(!r.ok)throw Error('HTTP '+r.status);
- const d=new DOMParser().parseFromString(await r.text(),'text/html');
- const all=s=>Array.from(d.querySelectorAll(s)), get=s=>d.querySelector(s)?.content?.trim()||'';
- const title=d.title.trim(),desc=get('meta[name="description"]'),h=d.querySelector('h1')?.textContent.trim();
- const body=d.querySelector('article .content,article,main')||d.body;
- const links=Array.from(body.querySelectorAll('a[href]')).map(a=>{
- try{return new URL(a.getAttribute('href'),home+path)}catch{return null}
- }).filter(u=>u&&u.origin===new URL(home).origin);
- const issues=[],row={path,title:title||path,desc,issues,score:100};
- function check(ok,n,msg){if(!ok){issues.push(msg+' (−'+n+')');row.score-=n}}
- check(title&&all('title').length===1,10,'고유한 title 한 개 지정');
- check(desc&&all('meta[name="description"]').length===1,10,'글 요약을 description 한 개로 설정');
- check(h&&all('h1').length===1,10,'본문 대표 제목 H1 한 개 지정');
- const canon=all('link[rel="canonical"]');
- check(canon.length===1&&canon[0].getAttribute('href')===home+path,15,'대표 URL 확인 → '+home+path);
- check(!all('meta[name="robots"],meta[name="googlebot"]').some(m=>/noindex|\bnone\b/i.test(m.content)),15,'공개할 글이면 noindex 해제');
- check(all('script[type="application/ld+json"]').some(s=>{
- try{const j=JSON.parse(s.textContent);return [j].flat().some(o=>o?.['@type']||o?.['@graph']?.length)}catch{return false}
- }),10,'JSON-LD 형식과 유형 확인');
- check(get('meta[property="og:title"]')&&get('meta[property="og:description"]'),5,'공유 제목과 설명 추가');
+function link(parent,label,url){
+ const a=add(parent,'a',label,'action');a.href=url;a.target='_blank';a.rel='noopener';return a
+}
+const norm=t=>t.trim().replace(/\s+/g,' ').toLowerCase();
+function pathKey(url){return decodeURI(new URL(url,home).pathname).replace(/index\.html$/,'').replace(/\/$/,'')}
+const known=new Set(pages.map(p=>pathKey(p.path)));
+async function read(path){
+ const res=await fetch(path,{cache:'no-store',signal:AbortSignal.timeout(15000)});
+ if(!res.ok)throw Error('HTTP '+res.status);
+ return res.text()
+}
+function note(message,warning=false){
+ notes.push(message);add($('checks'),'p',message,warning?'warn':'ok')
+}
+async function mapCheck(path){
+ try{
+ const xml=new DOMParser().parseFromString(await read(path),'application/xml');
+ if(xml.querySelector('parsererror')||xml.documentElement.localName!=='urlset')throw Error('XML 형식 확인');
+ const locs=[...xml.getElementsByTagNameNS('*','loc')].map(e=>e.textContent.trim());
+ const keys=new Set(locs.map(pathKey)),bad=locs.filter(u=>!u.startsWith(home+'/')||/google[a-f0-9]+\.html$|\/seo-check\//i.test(u));
+ if(!locs.length)throw Error('URL 없음');
+ const n=locs.length-keys.size;
+ note(path+' · '+locs.length+'개 · 중복 '+n+'개 · 주소 확인 필요 '+bad.length+'개',!!(n+bad.length));
+ return keys
+ }catch(e){note(path+' 읽기 실패 · '+e.message,true);return null}
+}
+function issue(r,n,msg,urgent=false){
+ r.issues.push(msg+' (−'+n+')');r.score=Math.max(0,r.score-n);if(urgent)r.urgent=true
+}
+async function inspect(p,map){
+ const r={...p,title:p.path,desc:'',score:100,issues:[],urgent:false};
+ try{
+ const doc=new DOMParser().parseFromString(await read(p.path),'text/html');
+ const all=q=>[...doc.querySelectorAll(q)],meta=q=>doc.querySelector(q)?.content?.trim()||'';
+ const body=doc.querySelector('article .content,main,article')||doc.body;
+ r.title=doc.title.trim();r.desc=meta('meta[name="description"]');r.h1=doc.querySelector('h1')?.textContent.trim()||'';
+ r.text=body.textContent.replace(/\s+/g,' ').trim();
+ const links=[...body.querySelectorAll('a[href]')].map(a=>{try{return new URL(a.getAttribute('href'),home+p.path)}catch{return null}}).filter(u=>u&&u.origin===new URL(home).origin);
+ r.links=links.length;r.images=body.querySelectorAll('img').length;
+ const canonical=all('link[rel="canonical"]');
+ const check=(ok,...args)=>{if(!ok)issue(r,...args)};
+ check(r.title&&all('title').length===1,10,'고유한 title 한 개 지정');
+ check(r.desc&&all('meta[name="description"]').length===1,10,'페이지 요약을 description 한 개로 지정');
+ check(r.h1&&all('h1').length===1,8,'대표 제목 H1 한 개 확인');
+ check(canonical.length===1&&canonical[0].getAttribute('href')===home+p.path,15,'대표 URL 확인 → '+home+p.path,true);
+ check(!all('meta[name="robots"],meta[name="googlebot"]').some(m=>/\b(noindex|none)\b/i.test(m.content)),20,'공개 페이지의 noindex 설정 검토',true);
+ if(map)check(map.has(pathKey(p.path)),10,'사이트맵에 대표 URL 추가',true);
+ const scripts=all('script[type="application/ld+json"]');
+ check(scripts.length&&scripts.every(s=>{try{return [JSON.parse(s.textContent)].flat().some(o=>o?.['@type']||o?.['@graph']?.length)}catch{return false}}),5,'JSON-LD 형식 및 유형 확인');
+ check(meta('meta[property="og:title"]')&&meta('meta[property="og:description"]'),4,'공유 제목·설명 설정');
+ check(meta('meta[property="og:image"]'),3,'공유용 이미지 지정');
  const missing=body.querySelectorAll('img:not([alt])').length;
  check(!missing,5,'이미지 '+missing+'개에 alt 속성 추가');
- check(links.some(u=>paths.has(key(u))&&key(u)!==key(path)),10,'관련 글 링크 추가');
- const broken=links.find(u=>u.pathname.startsWith('/marketing/posts/')&&!paths.has(key(u)));
- check(!broken,5,'글 목록에 없는 링크 확인 '+(broken?.pathname||''));
- return row
+ check(links.some(u=>known.has(pathKey(u))&&pathKey(u)!==pathKey(p.path)),5,'관련 글 내부링크 추가');
+ const broken=links.find(u=>u.pathname.startsWith('/marketing/posts/')&&!known.has(pathKey(u)));
+ check(!broken,5,'글 목록에 없는 주소 확인 '+(broken?.pathname||''));
+ }catch(e){issue(r,100,'페이지 점검 실패 · '+e.message,true)}
+ return r
+}
+function panel(box,r){
+ const area=add(box,'div','','panel'),left=add(area,'div',''),right=add(area,'div','');
+ add(left,'b','점검 결과');
+ add(left,'p','본문 '+(r.text?.length||0)+'자 · 내부링크 '+(r.links||0)+'개 · 이미지 '+(r.images||0)+'개','muted');
+ for(const msg of r.issues)add(left,'p',msg,'warn');
+ if(!r.issues.length)add(left,'p','점검 항목 통과','ok');
+ const actions=add(left,'div','','tools');
+ link(actions,'페이지 열기',r.path);
+ if(r.file)link(actions,'GitHub 수정','https://github.com/hansnaya/'+r.repo+'/edit/main/'+r.file.split('/').map(encodeURIComponent).join('/'));
+ link(actions,'속도 측정','https://pagespeed.web.dev/analysis?url='+encodeURIComponent(home+r.path));
+ add(left,'b','핵심 키워드');
+ const label=add(left,'label','이 브라우저에만 저장','muted'),kw=add(label,'input','');
+ kw.placeholder='예: 텔레그램 계정';const key='seo-key:'+r.path;
+ try{kw.value=localStorage.getItem(key)||''}catch{}
+ const result=add(left,'p','');
+ add(right,'b','검색 미리보기');
+ const prev=add(right,'div','','preview');add(prev,'small',home+r.path);
+ const title=add(prev,'div','','blue'),snippet=add(prev,'div','');
+ const t=add(add(right,'label','제목 초안'),'input','');t.value=r.title;
+ const d=add(add(right,'label','설명 초안'),'textarea','');d.rows=3;d.value=r.desc;
+ const lengths=add(right,'small','');
+ add(right,'p','초안은 미리보기용입니다. 실제 변경은 GitHub에서 저장하세요. 검색 결과 문구는 달라질 수 있습니다.','muted');
+ const copy=add(right,'button','제목·설명 복사');
+ copy.onclick=async()=>{try{await navigator.clipboard.writeText(t.value+'\n'+d.value);copy.textContent='복사 완료'}catch{copy.textContent='입력란에서 직접 복사하세요'}};
+ function update(){
+ title.textContent=t.value;snippet.textContent=d.value;
+ lengths.textContent='제목 '+t.value.length+'자 · 설명 '+d.value.length+'자';
+ const q=norm(kw.value);
+ result.textContent=q?Object.entries({'제목':t.value,'설명':d.value,'H1':r.h1||'','본문':r.text||''}).map(([k,v])=>k+' '+(norm(v).includes(q)?'포함':'없음')).join(' · '):'';
+ copy.textContent='제목·설명 복사'
+ }
+ kw.oninput=()=>{try{localStorage.setItem(key,kw.value)}catch{}update()};t.oninput=d.oninput=update;update()
 }
 function draw(){
- $('list').replaceChildren();
+ let visible=0;
  for(const r of rows){
- if(($('filter').selectedIndex&&r.score===100)||![r.title,r.path,...r.issues].join(' ').toLowerCase().includes($('query').value.toLowerCase()))continue;
- const box=add($('list'),'details',''),s=add(box,'summary','');
- add(s,r.score<80?'strong':'b',r.score+'점　');add(s,'span',r.title);
- add(box,'p',r.desc||'설명 없음');for(const i of r.issues)add(box,'div',i);
- add(box,'a','글 열기').href=r.path
- }}
-$('query').oninput=$('filter').onchange=draw;
-$('save').onclick=()=>{
- const csv=[['점수','제목','URL','수정 항목'],...rows.map(r=>[r.score,r.title,home+r.path,r.issues.join(' / ')])].map(line=>line.map(x=>'"'+String(x).replace(/^([=+@-])/,"'$1").replaceAll('"','""')+'"').join(',')).join('\r\n');
- const a=document.createElement('a');a.download='seo.csv';a.href=URL.createObjectURL(new Blob(['\ufeff'+csv]));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
-};
-async function run(){
- const queue=posts.slice();
- await Promise.all(Array.from({length:4},async()=>{
- while(queue.length){const path=queue.shift();
- try{rows.push(await inspect(path))}catch(e){rows.push({path,title:path,score:0,issues:['읽기 실패 '+e.message]})}
- $('stats').textContent=rows.length+' / '+posts.length+' 점검 중'}
- }));
- for(const r of rows)if(r.desc!==undefined){
- if(rows.some(o=>o!==r&&(o.title===r.title||r.desc&&o.desc===r.desc))){r.score-=5;r.issues.push('다른 글과 제목 또는 설명 중복 (−5)')}
+ const ok=[true,r.score<100,r.urgent,r.score===100][$('filter').selectedIndex]&&(!$('kind').selectedIndex||r.kind===$('kind').selectedIndex)&&norm([r.title,r.path,...r.issues].join(' ')).includes(norm($('query').value));
+ r.box.hidden=!ok;if(ok)visible++;
  }
- rows.sort((a,b)=>a.score-b.score);
- $('stats').textContent='총 '+rows.length+'개　평균 '+(rows.length?Math.round(rows.reduce((s,r)=>s+r.score,0)/rows.length):'-')+'점　수정 필요 '+rows.filter(r=>r.score<100).length+'개';
- draw();$('save').disabled=false;
- $('report').textContent=JSON.stringify({summary:$('stats').textContent,rows})
+ $('matched').textContent=visible+' / '+rows.length+'개 표시'
 }
-run()
-</script></html>
+function sortRows(){
+ rows.sort((a,b)=>[a.score-b.score,b.score-a.score,a.title.localeCompare(b.title,'ko')][$('sort').selectedIndex]||a.path.localeCompare(b.path));
+ for(const r of rows)$('list').append(r.box)
+}
+function save(){
+ const csv=[['점수','제목','URL','설명','수정 항목'],...rows.map(r=>[r.score,r.title,home+r.path,r.desc,r.issues.join(' / ')])].map(line=>line.map(x=>'"'+String(x).replace(/^\s*[=+@-]/,"'$&").replaceAll('"','""')+'"').join(',')).join('\r\n');
+ const a=document.createElement('a');a.download='seo.csv';a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+}
+async function run(){
+ $('total').textContent=pages.length;
+ const [root,blog]=await Promise.all(['/sitemap.xml','/marketing/sitemap.xml'].map(mapCheck));
+ try{
+ const robots=await read('/robots.txt');
+ const missing=['/sitemap.xml','/marketing/sitemap.xml'].filter(p=>!robots.includes(home+p));
+ note(missing.length?'robots.txt · 사이트맵 선언 확인 '+missing.join(', '):'robots.txt · 사이트맵 두 개 선언 확인',!!missing.length);
+ }catch(e){note('robots.txt 읽기 실패 · '+e.message,true)}
+ const queue=pages.slice();
+ await Promise.all(Array.from({length:4},async()=>{
+ while(queue.length){
+ const p=queue.shift();rows.push(await inspect(p,p.kind===1?root:blog));
+ $('stats').textContent=rows.length+' / '+pages.length+' 점검 중'
+ }}));
+ for(const r of rows){
+ for(const field of ['title','desc']){
+ const other=rows.find(o=>o!==r&&r[field]&&norm(o[field])===norm(r[field]));
+ if(other)issue(r,5,(field==='title'?'제목':'설명')+' 중복 · '+other.path)
+ }
+ const box=add($('list'),'details','');Object.defineProperty(r,'box',{value:box});
+ const line=add(box,'summary','');
+ add(line,'span',r.score+'점','score '+(r.urgent?'bad':r.score<100?'warn':'ok'));
+ const subject=add(line,'div','','subject');add(subject,'b',r.title||r.path);
+ add(subject,'span',$('kind').options[r.kind].text+' · '+r.path,'path');
+ add(line,'span',r.urgent?'우선 조치':r.issues.length?'개선 '+r.issues.length+'건':'양호','count '+(r.urgent?'bad':r.issues.length?'warn':'ok'));
+ box.ontoggle=()=>{if(box.open&&!box.querySelector('.panel'))panel(box,r)}
+ }
+ const avg=Math.round(rows.reduce((a,r)=>a+r.score,0)/rows.length);
+ const critical=rows.filter(r=>r.urgent).length,minor=rows.filter(r=>!r.urgent&&r.score<100).length;
+ $('avg').textContent=avg+'점';$('critical').textContent=critical;$('minor').textContent=minor;
+ $('query').oninput=$('filter').onchange=$('kind').onchange=draw;$('sort').onchange=sortRows;
+ sortRows();draw();$('stats').textContent=new Date().toLocaleString('ko-KR',{timeZone:'Asia/Seoul'})+' KST · 점검 완료';
+ $('save').onclick=save;$('save').disabled=false;
+ $('report').textContent=JSON.stringify({summary:'총 '+rows.length+'개 · 평균 '+avg+'점 · 우선 조치 '+critical+'개 · 개선 권장 '+minor+'개',notes,rows:rows.map(({text,...rest})=>rest)})
+}
+run().catch(e=>{$('stats').textContent='점검 오류 · '+e.message})
+{% endraw %}
+</script></body></html>
