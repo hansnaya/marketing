@@ -1,0 +1,50 @@
+name: SEO audit
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 0 * * *'
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.4'
+          bundler-cache: true
+      - run: JEKYLL_ENV=production bundle exec jekyll build -d _site/marketing
+      - name: Check rendered articles
+        run: |
+          python3 -m pip install playwright
+          python3 -m http.server 8828 --bind 127.0.0.1 -d _site >/dev/null 2>&1 &
+          python3 - <<'PY'
+          import json, os, html
+          from playwright.sync_api import sync_playwright
+          with sync_playwright() as p:
+              browser = p.chromium.launch(channel="chrome")
+              page = browser.new_page()
+              page.route("**/*",lambda route: route.continue_() if route.request.url.startswith("http://127.0.0.1:8828/") else route.abort())
+              page.goto("http://127.0.0.1:8828/marketing/seo-check/")
+              page.wait_for_function("document.querySelector('#report')?.textContent.length > 0",timeout=180000)
+              data=json.loads(page.locator("#report").text_content())
+              with page.expect_download() as download:
+                  page.locator("#save").click()
+              download.value.save_as("seo.csv")
+              browser.close()
+          with open(os.environ["GITHUB_STEP_SUMMARY"],"w") as out:
+              print("## SEO · "+data["summary"],file=out)
+              for row in data["rows"][:50]:
+                  print("- "+str(row["score"])+"점 "+html.escape(row["path"]+" "+" / ".join(row["issues"])),file=out)
+          if not data["rows"] or any(r["score"]==0 for r in data["rows"]):
+              raise SystemExit("Check article loading")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: seo-report
+          path: seo.csv
