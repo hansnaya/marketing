@@ -242,3 +242,11 @@ jekyll-archives:
   permalinks:
     tag: /tags/:name/
     category: /categories/:name/
+
+# Keep Chirpy's existing /feed.xml for current subscribers.
+feed:
+  path: atom.xml
+
+relative_links:
+  enabled: true
+  collections: true
