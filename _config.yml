@@ -16,7 +16,7 @@ timezone: Asia/Seoul
 
 title: 마케팅 정보 블로그ㅣ인스타,유튜브,텔레그램 TIP
 
-tagline: 텔레그램 오래된 계정 · 구독자늘리기,오토뷰, 텔레문의 Hanstarget
+tagline: 인스타그램 · 유튜브 · 텔레그램 마케팅 실전 정보
 
 description: >-
   인스타그램 팔로워를 늘리는 방법부터 유튜브 조회수 분석,
@@ -105,7 +105,7 @@ avatar: https://github.com/hansnaya.png
 
 # The URL of the site-wide social preview image used in SEO `og:image` meta tag.
 # It can be overridden by a customized `page.image` in front matter.
-social_preview_image: # string, local or CORS resources
+social_preview_image: "https://hansnaya.github.io/social-banner.png"
 
 # boolean type, the global switch for TOC in posts.
 toc: true
