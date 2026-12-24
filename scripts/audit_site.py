@@ -104,3 +104,6 @@ with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
 if any(row['score']==0 for row in data['rows']):
     raise SystemExit('Check page loading')
 
+print(data['summary'])
+print('links:',len(unique),'check:',sum(s!='OK' for s in statuses.values()))
+print('issues:',[(r['path'],r['issues']) for r in data['rows'] if r['issues']])

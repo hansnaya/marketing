@@ -41,7 +41,7 @@ footer{padding:20px 0;color:#52647b;font-size:13px}
 </head>
 <body>
 <header><div><div><small>HANSNAYA / SEO</small><h1>SEO 관리센터</h1></div>
-<nav class="tools"><a href="https://hansnaya.github.io/">홈페이지 ↗</a><a href="/marketing/">블로그 ↗</a><a href="https://github.com/hansnaya/marketing/actions/workflows/seo-audit.yml">자동 점검 기록 ↗</a></nav></div></header>
+<nav class="tools"><a href="https://hansnaya.github.io/">홈페이지 ↗</a><a href="/marketing/">블로그 ↗</a><a href="https://github.com/hansnaya/marketing/actions/workflows/seo-audit.yml">블로그 점검 기록 ↗</a><a href="https://github.com/hansnaya/hansnaya.github.io/actions/workflows/seo-audit.yml">홈 점검 기록 ↗</a></nav></div></header>
 <main>
 <div class="flex"><p id="stats" role="status">점검 준비 중</p><div class="tools"><button onclick="location.reload()">다시 점검</button><button class="primary" id="save" disabled>CSV 저장</button></div></div>
 <div class="grid">
@@ -58,7 +58,7 @@ footer{padding:20px 0;color:#52647b;font-size:13px}
 <select id="kind" aria-label="대상"><option>전체 대상</option><option>홈페이지</option><option>블로그 홈</option><option>게시물</option></select>
 <select id="sort" aria-label="정렬"><option>낮은 점수순</option><option>높은 점수순</option><option>제목순</option></select></div>
 <div id="list"></div>
-<footer>점수는 100점에서 항목별로 한 번씩 차감하는 자체 진단입니다. 실제 Google 색인과 순위는 서치콘솔에서 확인하세요. 페이지를 펼치면 수정 방법과 검색 미리보기가 나타납니다. 전체 링크 검사와 속도 보고서는 자동 점검 기록에서 확인하세요.</footer>
+<footer>점수는 100점에서 항목별로 한 번씩 차감하는 자체 진단입니다. 실제 Google 색인과 순위는 서치콘솔에서 확인하세요. 페이지를 펼치면 수정 방법과 검색 미리보기가 나타납니다. 전체 링크 검사와 속도 보고서는 상단 점검 기록에서 확인하세요.</footer>
 <pre hidden id="report"></pre>
 </main>
 <script>
@@ -80,7 +80,9 @@ const norm=t=>t.trim().replace(/\s+/g,' ').toLowerCase();
 function pathKey(url){return decodeURI(new URL(url,home).pathname).replace(/index\.html$/,'').replace(/\/$/,'')}
 const known=new Set(pages.map(p=>pathKey(p.path)));
 async function read(path){
- const res=await fetch(path,{cache:'no-store',signal:AbortSignal.timeout(15000)});
+ const locationURL=new URL(path,location.origin);
+ if(location.hostname==='hansnaya.github.io')locationURL.searchParams.set('seo_check', Math.floor(Date.now()/60000));
+ const res=await fetch(locationURL,{cache:'no-store',signal:AbortSignal.timeout(15000)});
  if(!res.ok)throw Error('HTTP '+res.status);
  return res.text()
 }
@@ -107,7 +109,7 @@ async function inspect(p,map){
  try{
  const doc=new DOMParser().parseFromString(await read(p.path),'text/html');
  const all=q=>[...doc.querySelectorAll(q)],meta=q=>doc.querySelector(q)?.content?.trim()||'';
- const body=doc.querySelector('article .content,main,article')||doc.body;
+ const body=(p.kind===3&&doc.querySelector('article .content'))||doc.querySelector('main')||doc.body;
  r.title=doc.title.trim();r.desc=meta('meta[name="description"]');r.h1=doc.querySelector('h1')?.textContent.trim()||'';
  r.text=body.textContent.replace(/\s+/g,' ').trim();
  const links=[...body.querySelectorAll('a[href]')].map(a=>{try{return new URL(a.getAttribute('href'),home+p.path)}catch{return null}}).filter(u=>u&&u.origin===new URL(home).origin);
